@@ -1,0 +1,30 @@
+# Prime Consulting — static site on OVH shared hosting (Apache)
+Options -Indexes
+ErrorDocument 404 /404.html
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # Force HTTPS
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https
+  RewriteRule ^ https://www.prime-ci.com%{REQUEST_URI} [L,R=301]
+  # Single host: www
+  RewriteCond %{HTTP_HOST} ^prime-ci\.com$ [NC]
+  RewriteRule ^ https://www.prime-ci.com%{REQUEST_URI} [L,R=301]
+  # Old SPA routes → new pages
+  RewriteRule ^presentation/?$ /cabinet/ [L,R=301]
+  RewriteRule ^services/?$ /enjeux/ [L,R=301]
+  RewriteRule ^produits/?$ /solutions/ [L,R=301]
+  RewriteRule ^clients/?$ /references/ [L,R=301]
+  RewriteRule ^recrutement/?$ /cabinet/ [L,R=301]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set Strict-Transport-Security "max-age=31536000"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  <FilesMatch "\.(css|js|woff2|png|svg)$">
+    Header set Cache-Control "public, max-age=31536000, immutable"
+  </FilesMatch>
+</IfModule>
